@@ -51,7 +51,10 @@ This uses a whole-module `:raw` baseline plus a per-position override for every 
 `count` or `bindings` argument. The overrides are *derived* from the Gettext macro families;
 the test suite cross-checks each one against the `Gettext.Macros` exports.
 
-Targets Gettext **>= 0.26**; on older versions the extension has no effect.
+Targets Gettext **>= 0.26**. The extension declares `Gettext.Macros` as its deployment
+requirement (`Mutare.Gettext.required_modules/0`), so where Mutare cannot load it — an older
+Gettext, or a project that does not depend on Gettext — the run stops at startup with a
+`Mutare.EnvironmentError`. On an older Gettext, take `Mutare.Gettext` out of `:extensions`.
 
 ## Development
 

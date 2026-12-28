@@ -114,6 +114,20 @@ defmodule Mutare.GettextTest do
     assert Mutare.Extension.extension?(Extension)
   end
 
+  describe "required_modules/0 (the declared deployment requirement)" do
+    # Mutare checks the declaration once at startup (`Mutare.Extension.validate!/1`), so a run
+    # where `Gettext.Macros` cannot be loaded aborts with a `Mutare.EnvironmentError` before any
+    # source is read. The whole-module `:raw` baseline depends on it: Mutare learns which bare
+    # calls under `import Gettext.Macros` are Gettext's by asking the module.
+    test "declares the module the routes are keyed on" do
+      assert Extension.required_modules() == [Gettext.Macros]
+    end
+
+    test "passes Mutare's environment check where Gettext is a dependency" do
+      assert Mutare.EnvironmentError.verify!(Extension) == :ok
+    end
+  end
+
   describe "end to end through Mutare.transform_string" do
     @source """
     defmodule MyApp.Greeter do

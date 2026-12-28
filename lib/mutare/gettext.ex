@@ -38,9 +38,11 @@ defmodule Mutare.Gettext do
   the count and bindings are mutated. The overrides are *derived* from the Gettext macro families;
   the test suite cross-checks every one against the `Gettext.Macros` exports.
 
-  Targets Gettext **>= 0.26**, which introduced `Gettext.Macros`. On older versions, the injected
-  `import Gettext.Macros` refers to a module that isn't loaded. Mutare leaves unresolved calls
-  unchanged, so the extension has no effect.
+  Targets Gettext **>= 0.26**, which introduced `Gettext.Macros`. The extension declares that
+  module as its deployment requirement (`required_modules/0`): where Mutare cannot load it — an
+  older Gettext, or a project `mix mutare` runs in that does not depend on Gettext — the run
+  stops at startup with a `Mutare.EnvironmentError`. On an older Gettext, take `Mutare.Gettext`
+  out of `:extensions`.
   """
 
   @behaviour Mutare.UseExpansion
@@ -70,6 +72,18 @@ defmodule Mutare.Gettext do
     do: Mutare.UseExpansion.expand([quote(do: import(Gettext.Macros))])
 
   def expand_use(_used_module, _args, _context), do: :decline
+
+  @doc """
+  The declared deployment requirement (`c:Mutare.Mutator.required_modules/0`, which an extension
+  declares by exporting it): `Gettext.Macros` must be loadable in the Mutare process. Mutare
+  checks it once at startup and aborts with a `Mutare.EnvironmentError` otherwise.
+
+  The routes need it. Mutare tells which bare calls under `import Gettext.Macros` are Gettext's
+  by asking the module what it exports, and the whole-module `:raw` baseline covers the macros
+  with no runtime argument (`gettext/1`, the `…_noop` forms, `gettext_comment/1`) only through
+  that answer. Without the module their message ids would be mutated and fail to compile.
+  """
+  def required_modules, do: [Gettext.Macros]
 
   @impl Mutare.CallRouting
   def call_routes, do: [{Gettext.Macros, :*, :raw} | runtime_arg_overrides()]

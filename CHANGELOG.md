@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `Mutare.Gettext` declares `Gettext.Macros` as its deployment requirement
+  (`required_modules/0`). Where Mutare cannot load that module — a Gettext older than 0.26,
+  or a project `mix mutare` runs in that does not depend on Gettext — the run now stops at
+  startup with a `Mutare.EnvironmentError`. It used to go ahead: on an older Gettext the
+  extension did nothing, and with Gettext absent its whole-module route was applied to
+  calls that are not Gettext's. On an older Gettext, take `Mutare.Gettext` out of
+  `:extensions`.
+
 ## [0.2.2] - 2026-12-21
 
 ### Changed
